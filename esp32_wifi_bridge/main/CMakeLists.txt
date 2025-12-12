@@ -1,0 +1,18 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "wifi_manager.c"
+        "uart_channel.c"
+        "command_protocol.c"
+        "socket_mux.c"
+        "web_admin.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        nvs_flash
+        esp_wifi
+        esp_event
+        driver
+        lwip
+        esp_http_server
+)

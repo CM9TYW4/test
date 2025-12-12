@@ -1,0 +1,62 @@
+menu "ESP32 Wi-Fi Bridge"
+
+config BRIDGE_WIFI_DEFAULT_SSID
+    string "Default Wi-Fi SSID"
+    default "MyAP"
+    help
+        SSID that the firmware will try to connect to if no credentials
+        are provisioned by the Allwinner T133 host.
+
+config BRIDGE_WIFI_DEFAULT_PASSWORD
+    string "Default Wi-Fi password"
+    default "password1234"
+    help
+        WPA2 password for the default SSID.
+
+config BRIDGE_UART_PORT_NUM
+    int "UART port for T133 link"
+    range 0 2
+    default 1
+
+config BRIDGE_UART_TX_PIN
+    int "UART TX GPIO"
+    range 0 48
+    default 17
+
+config BRIDGE_UART_RX_PIN
+    int "UART RX GPIO"
+    range 0 48
+    default 16
+
+config BRIDGE_UART_RTS_PIN
+    int "UART RTS GPIO"
+    range -1 48
+    default -1
+
+config BRIDGE_UART_CTS_PIN
+    int "UART CTS GPIO"
+    range -1 48
+    default -1
+
+config BRIDGE_UART_BAUD
+    int "UART baud rate"
+    default 3000000
+
+config BRIDGE_MAX_SOCKETS
+    int "Maximum simultaneously open sockets"
+    range 1 8
+    default 4
+
+config BRIDGE_MAX_FRAME_BYTES
+    int "Maximum payload per frame"
+    default 1500
+
+config BRIDGE_FRAME_TIMEOUT_MS
+    int "Frame assembly timeout (ms)"
+    default 25
+
+config BRIDGE_STATUS_POLL_PERIOD_MS
+    int "Wi-Fi status publish period"
+    default 2000
+
+endmenu

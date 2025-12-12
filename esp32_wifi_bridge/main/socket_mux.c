@@ -1,6 +1,7 @@
 #include "socket_mux.h"
 
 #include <errno.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "command_protocol.h"
@@ -11,6 +12,7 @@
 #include "lwip/netdb.h"
 #include "lwip/sockets.h"
 #include "sdkconfig.h"
+#include "web_admin.h"
 
 #define EVENT_SOCKET_STATE 0x20
 
@@ -119,6 +121,9 @@ esp_err_t socket_mux_open(uint8_t socket_id, bridge_socket_type_t type, const ch
     xSemaphoreGive(s_lock);
 
     publish_state(socket_id, SOCKET_STATE_OPEN, 0);
+    char msg[80];
+    snprintf(msg, sizeof(msg), "Open #%u %s:%u", socket_id, host, port);
+    web_admin_log_event("socket", msg);
     return ESP_OK;
 }
 
@@ -238,4 +243,7 @@ static void close_slot(socket_slot_t *slot, socket_state_t state)
     slot->in_use = false;
     memset(&slot->peer, 0, sizeof(slot->peer));
     publish_state(slot->id, state, 0);
+    char msg[48];
+    snprintf(msg, sizeof(msg), "Close #%u state %d", slot->id, state);
+    web_admin_log_event("socket", msg);
 }

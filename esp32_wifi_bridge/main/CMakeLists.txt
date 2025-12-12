@@ -5,6 +5,7 @@ idf_component_register(
         "uart_channel.c"
         "command_protocol.c"
         "socket_mux.c"
+        "web_admin.c"
     INCLUDE_DIRS
         "."
     REQUIRES
@@ -13,4 +14,5 @@ idf_component_register(
         esp_event
         driver
         lwip
+        esp_http_server
 )

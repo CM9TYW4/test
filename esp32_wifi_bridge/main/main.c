@@ -2,6 +2,7 @@
 #include "esp_log.h"
 #include "nvs_flash.h"
 #include "socket_mux.h"
+#include "web_admin.h"
 #include "wifi_manager.h"
 
 static const char *TAG = "bridge_main";
@@ -18,6 +19,7 @@ void app_main(void)
     ESP_ERROR_CHECK(wifi_manager_init());
     ESP_ERROR_CHECK(socket_mux_init());
     ESP_ERROR_CHECK(command_protocol_init());
+    ESP_ERROR_CHECK(web_admin_start());
 
     if (wifi_manager_connect() != ESP_OK) {
         ESP_LOGW(TAG, "Failed to auto-connect to Wi-Fi, waiting for host command");

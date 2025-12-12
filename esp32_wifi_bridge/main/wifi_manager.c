@@ -1,5 +1,6 @@
 #include "wifi_manager.h"
 
+#include <stdio.h>
 #include <string.h>
 #include "esp_event.h"
 #include "esp_log.h"
@@ -7,8 +8,10 @@
 #include "esp_wifi.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
+#include "lwip/inet.h"
 #include "nvs.h"
 #include "nvs_flash.h"
+#include "web_admin.h"
 
 #define WIFI_NAMESPACE "bridge"
 
@@ -62,6 +65,7 @@ esp_err_t wifi_manager_init(void)
 
     s_initialized = true;
     ESP_LOGI(TAG, "Wi-Fi manager initialized, default SSID=%s", s_credentials.ssid);
+    web_admin_log_event("wifi", "Manager ready");
     return ESP_OK;
 }
 
@@ -113,6 +117,9 @@ esp_err_t wifi_manager_connect(void)
     s_status.state = WIFI_STATE_CONNECTING;
     s_retry_count = 0;
     s_status.retries = 0;
+    char log_msg[80];
+    snprintf(log_msg, sizeof(log_msg), "Connecting to %s", s_credentials.ssid);
+    web_admin_log_event("wifi", log_msg);
     ESP_LOGI(TAG, "Connecting to SSID:%s", s_credentials.ssid);
     return esp_wifi_connect();
 }
@@ -167,6 +174,9 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t e
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
         wifi_event_sta_disconnected_t *disc = (wifi_event_sta_disconnected_t *)event_data;
         ESP_LOGW(TAG, "Disconnected from AP reason=%d", disc->reason);
+        char msg[64];
+        snprintf(msg, sizeof(msg), "Disconnected reason %d", disc->reason);
+        web_admin_log_event("wifi", msg);
         if (s_retry_count < 5) {
             esp_wifi_connect();
             s_retry_count++;
@@ -174,6 +184,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t e
             s_status.state = WIFI_STATE_CONNECTING;
         } else {
             s_status.state = WIFI_STATE_FAILED;
+            web_admin_log_event("wifi", "Connection failed");
         }
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)event_data;
@@ -182,5 +193,8 @@ static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t e
         s_status.retries = s_retry_count;
         esp_wifi_sta_get_rssi(&s_status.rssi);
         ESP_LOGI(TAG, "Got IP: " IPSTR, IP2STR(&event->ip_info.ip));
+        char ip_buf[16];
+        ip4addr_ntoa_r((const ip4_addr_t *)&event->ip_info.ip, ip_buf, sizeof(ip_buf));
+        web_admin_log_event("wifi", ip_buf);
     }
 }
